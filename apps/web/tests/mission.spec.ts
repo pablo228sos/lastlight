@@ -156,3 +156,25 @@ test('pointer controls and source geometry switch', async ({ page }) => {
   await expect(canvas).toBeVisible()
   expect(errors).toEqual([])
 })
+
+
+test('evidence drawer traps keyboard focus and restores it after closing', async ({ page }) => {
+  await page.goto('/')
+  const trigger = page.getByRole('button', { name: /DATA & METHODS/ })
+  await trigger.focus()
+  await trigger.click()
+  const dialog = page.getByRole('dialog')
+  const close = page.getByRole('button', { name: 'Close data and methods' })
+  const closeRegister = page.getByRole('button', { name: 'CLOSE REGISTER' })
+
+  await expect(close).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(closeRegister).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(close).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(closeRegister).toBeFocused()
+  await closeRegister.click()
+  await expect(dialog).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+})
